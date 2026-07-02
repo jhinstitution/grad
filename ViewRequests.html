@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+     <link rel="icon" href="Images/logo.png">
+    <title>طلبات الدم الحالية</title>
+    <style>
+        .requests-container {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-left: 5px;
+        }
+        .request-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            text-align: right;
+        }
+        .request-card h3 {
+            color: #ff4d4d;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .request-card p {
+            font-size: 13px;
+            margin: 3px 0;
+            color: #f1f1f1;
+        }
+        .contact-btn {
+            display: inline-block;
+            background: #2ecc71;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+    <style>
+        * { cursor: none !important; }
+        .blood-cursor {
+            width: 22px;
+            height: 28px;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -10%);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" href="Home.html">
+            <svg width="22" height="27" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z" fill="#ff4d4d" stroke="#8b0000" stroke-width="1"/>
+        <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,150,150,0.5)"/>
+    </svg>
+            بنك الدم
+        </a>
+        <ul class="navbar-links">
+        <li><a href="Home.html"><i class="bx bx-home-alt"></i> الرئيسية</a></li>
+        <li><a href="BloodRequest.html"><i class="bx bx-plus-circle"></i> طلب دم</a></li>
+        <li><a href="SearchDonor.html"><i class="bx bx-search-alt"></i> البحث عن متبرع</a></li>
+        <li><a href="ViewRequests.html" class="active"><i class="bx bx-list-ul"></i> الطلبات</a></li>
+        <li><a href="MyRequest.html"><i class="bx bx-time"></i> طلباتي</a></li>
+        <li><a href="Login.html"><i class="bx bx-log-in"></i> دخول</a></li>
+        </ul>
+    </nav>
+
+    <!-- كورسر نقطة الدم -->
+    <svg class="blood-cursor" id="bloodCursor" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z"
+              fill="#cc0000" stroke="#8b0000" stroke-width="1"/>
+        <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,100,100,0.4)"/>
+    </svg>
+    <div class="logaain">
+        <form action="">
+            <h1>طلبات الدم العاجلة</h1>
+            
+            <div class="requests-container">
+                <div class="request-card">
+                    <h3>فصيلة: O- (بحاجة ماسة)</h3>
+                    <p><i class="bx bx-map"></i> المدينة: دمشق</p>
+                    <p><i class="bx bx-building"></i> المشفى: المشفى الفرنسي</p>
+                    <a href="tel:0933333333" class="contact-btn"><i class="bx bx-phone"></i> اتصل الآن</a>
+                </div>
+
+                <div class="request-card">
+                    <h3>فصيلة: A+</h3>
+                    <p><i class="bx bx-map"></i> المدينة: حمص</p>
+                    <p><i class="bx bx-building"></i> المشفى: المستشفى الوطني</p>
+                    <a href="tel:0944444444" class="contact-btn"><i class="bx bx-phone"></i> اتصل الآن</a>
+                </div>
+            </div>
+
+            <div class="register-link" style="margin-top: 20px;">
+                <p><a href="index.html">العودة للرئيسية</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const cursor = document.getElementById('bloodCursor');
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top  = e.clientY + 'px';
+        });
+    </script>
+</body>
+</html>

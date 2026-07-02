@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    <title>الرئيسية - بنك الدم</title>
+    <style>
+        .home-buttons {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .home-buttons .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .home-buttons .btn-secondary:hover { background: rgba(255,255,255,0.22); }
+        .welcome-text {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 15px;
+            color: #f1c5c5;
+            line-height: 1.7;
+        }
+
+        /* ===== Canvas ECG ===== */
+        #ecg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .navbar  { z-index: 9000; }
+        .logaain { position: relative; z-index: 1; }
+    </style>
+    <style>
+        * { cursor: none !important; }
+        .blood-cursor {
+            width: 22px; height: 28px;
+            position: fixed; top: 0; left: 0;
+            pointer-events: none; z-index: 99999;
+            transform: translate(-50%, -10%);
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="ecg-canvas"></canvas>
+
+<nav class="navbar">
+    <a class="navbar-brand" href="Home.html">
+        <svg width="22" height="27" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z" fill="#ff4d4d" stroke="#8b0000" stroke-width="1"/>
+            <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,150,150,0.5)"/>
+        </svg>
+        بنك الدم
+    </a>
+    <ul class="navbar-links">
+        <li><a href="Home.html" class="active"><i class="bx bx-home-alt"></i> الرئيسية</a></li>
+        <li><a href="BloodRequest.html"><i class="bx bx-plus-circle"></i> طلب دم</a></li>
+        <li><a href="SearchDonor.html"><i class="bx bx-search-alt"></i> البحث عن متبرع</a></li>
+        <li><a href="ViewRequests.html"><i class="bx bx-list-ul"></i> الطلبات</a></li>
+        <li><a href="MyRequest.html"><i class="bx bx-time"></i> طلباتي</a></li>
+        <li><a href="Login.html"><i class="bx bx-log-in"></i> دخول</a></li>
+    </ul>
+</nav>
+
+<svg class="blood-cursor" id="bloodCursor" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z" fill="#cc0000" stroke="#8b0000" stroke-width="1"/>
+    <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,100,100,0.4)"/>
+</svg>
+
+<div class="logaain">
+    <form action="">
+        <h1>بنك الدم الإلكتروني</h1>
+        <p class="welcome-text">مرحباً بك في منصتك الإنسانية للربط بين المتبرعين بالدم والمحتاجين بكل سهولة وسرعة.</p>
+        <div class="home-buttons">
+            <button type="button" class="btn" onclick="window.location.href='BloodRequest.html'">
+                <i class="bx bx-plus-circle"></i> طلب دم عاجل
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="window.location.href='SearchDonor.html'">
+                <i class="bx bx-search-alt"></i> البحث عن متبرع
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="window.location.href='MyRequest.html'">
+                <i class="bx bx-time"></i> متابعة طلباتي
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="window.location.href='AdminDashboard.html'">
+                <i class="bx bx-shield-quarter"></i> لوحة تحكم الإدارة
+            </button>
+        </div>
+        <div class="register-link" style="margin-top:25px">
+            <p>تنقل سريع: <a href="Login.html">تسجيل الدخول</a> | <a href="Register.html">حساب جديد</a></p>
+        </div>
+    </form>
+</div>
+
+<script>
+// ===== كورسر =====
+const cur = document.getElementById('bloodCursor');
+document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+});
+
+// ===== ECG Neon Animation =====
+const canvas = document.getElementById('ecg-canvas');
+const ctx    = canvas.getContext('2d');
+
+// شكل نبضة ECG حقيقية (x,y نسبي 0..1)
+const PULSE_PTS = [
+    [0.00,  0.00],
+    [0.08,  0.00],
+    [0.13, -0.06], // P
+    [0.18,  0.00],
+    [0.26,  0.00],
+    [0.30, -0.12], // Q
+    [0.34,  1.00], // R
+    [0.38, -0.28], // S
+    [0.43,  0.00],
+    [0.50,  0.00],
+    [0.55,  0.10], // T start
+    [0.62,  0.20], // T peak
+    [0.70,  0.00],
+    [1.00,  0.00],
+];
+
+function interpPulse(t) {
+    for (let i = 0; i < PULSE_PTS.length - 1; i++) {
+        const [x0,y0] = PULSE_PTS[i];
+        const [x1,y1] = PULSE_PTS[i+1];
+        if (t >= x0 && t <= x1) {
+            const f = (t - x0) / (x1 - x0);
+            return y0 + f * (y1 - y0);
+        }
+    }
+    return 0;
+}
+
+// عدد الخطوط وإعداداتها
+const NUM_LINES = 5;
+let lines = [], W, H;
+
+function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    buildLines();
+}
+
+function buildLines() {
+    lines = [];
+    for (let i = 0; i < NUM_LINES; i++) {
+        const frac  = (i + 0.5) / NUM_LINES;
+        const baseY = H * frac;
+        const amp   = (H / NUM_LINES) * 0.38;
+        const pw    = W * (0.22 + i * 0.04);   // عرض نبضة مختلف لكل خط
+        const speed = 1.2 + i * 0.5;
+        const phase = -pw * (i / NUM_LINES);    // بداية مختلفة
+        // ألوان نيون متدرجة: أحمر → وردي → برتقالي
+        lines.push({ baseY, amp, pw, speed, head: phase });
+    }
+}
+
+// حساب y لأي x على الخط
+function lineY(line, x) {
+    const t = ((x - line.head % line.pw + line.pw * 10) % line.pw) / line.pw;
+    return line.baseY - interpPulse(t) * line.amp;
+}
+
+const TAIL = 380; // طول الذيل بالبيكسل
+
+// ===== تسريع عند الضغط =====
+let boost = 1;
+let boostTimeout = null;
+document.addEventListener('mousedown', () => {
+    boost = 5;
+    clearTimeout(boostTimeout);
+});
+document.addEventListener('mouseup', () => {
+    boostTimeout = setTimeout(() => { boost = 1; }, 300);
+});
+
+function frame() {
+   
+    ctx.fillStyle = 'rgba(26, 0, 5, 0.18)';
+    ctx.fillRect(0, 0, W, H);
+
+    lines.forEach(line => {
+        line.head += line.speed * boost;
+        if (line.head > W + line.pw) line.head = -line.pw;
+
+        const hx = line.head % W;
+
+        // ===== الخط الكامل (خافت جداً) =====
+        ctx.beginPath();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(255,30,60,0.06)`;
+        for (let x = 0; x <= W; x += 3) {
+            const y = lineY(line, x);
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // ===== الذيل النيون =====
+        // نرسمه segment by segment مع alpha يتلاشى
+        const SEGS = 80;
+        const step = TAIL / SEGS;
+        for (let s = 0; s < SEGS; s++) {
+            const x0 = hx - (s+1) * step;
+            const x1 = hx - s * step;
+            if (x1 < 0) continue;
+
+            const progress = 1 - s / SEGS; // 1=رأس، 0=ذيل
+            const alpha    = progress * progress; // تربيعي = ناعم
+
+            ctx.beginPath();
+            ctx.moveTo(x0, lineY(line, x0));
+            ctx.lineTo(x1, lineY(line, x1));
+            ctx.strokeStyle = `rgba(255,30,60,${alpha})`;
+            ctx.lineWidth   = 1.5 + progress * 1.5;
+            ctx.shadowColor = `#ff1a3c`;
+            ctx.shadowBlur  = 10 * progress;
+            ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+
+        // ===== نقطة الرأس =====
+        const hy = lineY(line, hx);
+
+        // هالة خارجية
+        const grd = ctx.createRadialGradient(hx, hy, 0, hx, hy, 18);
+        grd.addColorStop(0,   `rgba(255,30,60,0.6)`);
+        grd.addColorStop(1,   `rgba(255,30,60,0)`);
+        ctx.beginPath();
+        ctx.arc(hx, hy, 18, 0, Math.PI*2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+
+        // نقطة مركزية
+        ctx.beginPath();
+        ctx.arc(hx, hy, 3.5, 0, Math.PI*2);
+        ctx.fillStyle   = '#fff';
+        ctx.shadowColor = `#ff1a3c`;
+        ctx.shadowBlur  = 18;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    });
+
+    requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+
+
+    <script type="text/javascript">
+        var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+        (function () {
+            var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+            s1.async = true;
+            s1.src = 'https://embed.tawk.to/68bfcbc0b90ae919237ef78f/1j4mj7qld';
+            s1.charset = 'UTF-8';
+            s1.setAttribute('crossorigin', '*');
+            s0.parentNode.insertBefore(s1, s0);
+        })();
+    </script>
+</body>
+</html>

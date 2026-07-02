@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+     <link rel="icon" href="Images/logo.png">
+    <title>إنشاء حساب</title>
+    <style>
+        * { cursor: none !important; }
+        .blood-cursor {
+            width: 22px;
+            height: 28px;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -10%);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" href="Home.html">
+            <svg width="22" height="27" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z" fill="#ff4d4d" stroke="#8b0000" stroke-width="1"/>
+        <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,150,150,0.5)"/>
+    </svg>
+            بنك الدم
+        </a>
+        <ul class="navbar-links">
+        <li><a href="Home.html"><i class="bx bx-home-alt"></i> الرئيسية</a></li>
+        <li><a href="BloodRequest.html"><i class="bx bx-plus-circle"></i> طلب دم</a></li>
+        <li><a href="SearchDonor.html"><i class="bx bx-search-alt"></i> البحث عن متبرع</a></li>
+        <li><a href="ViewRequests.html"><i class="bx bx-list-ul"></i> الطلبات</a></li>
+        <li><a href="MyRequest.html"><i class="bx bx-time"></i> طلباتي</a></li>
+        <li><a href="Register.html" class="active"><i class="bx bx-user-plus"></i> تسجيل</a></li>
+        </ul>
+    </nav>
+
+    <!-- كورسر نقطة الدم -->
+    <svg class="blood-cursor" id="bloodCursor" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z"
+              fill="#cc0000" stroke="#8b0000" stroke-width="1"/>
+        <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,100,100,0.4)"/>
+    </svg>
+    <div class="logaain">
+        <form action="">
+            <h1>إنشاء حساب</h1>
+            <div class="input-box">
+                <input type="text" placeholder="الاسم الكامل" required>
+                <i class="bx bx-user"></i>
+            </div>
+            <div class="input-box">
+                <input type="text" placeholder="رقم الهاتف" required>
+                <i class="bx bx-phone"></i>
+            </div>
+            <div class="input-box">
+                <input type="text" placeholder="المدينة" required>
+                <i class="bx bx-map"></i>
+            </div>
+            <div class="input-box">
+                <input type="password" placeholder="كلمة المرور" required>
+                <i class="bx bx-lock"></i>
+            </div>
+            <div class="input-box">
+                <select required>
+                    <option value="" disabled selected>اختر فصيلة الدم</option>
+                    <option>A+</option>
+                    <option>A-</option>
+                    <option>B+</option>
+                    <option>B-</option>
+                    <option>AB+</option>
+                    <option>AB-</option>
+                    <option>O+</option>
+                    <option>O-</option>
+                </select>
+                <i class="bx bx-droplet"></i>
+            </div>
+            <button type="submit" class="btn">إنشاء حساب</button>
+            <div class="register-link">
+                <p>لديك حساب بالفعل؟ <a href="#">تسجيل الدخول</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const cursor = document.getElementById('bloodCursor');
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top  = e.clientY + 'px';
+        });
+    </script>
+</body>
+</html>

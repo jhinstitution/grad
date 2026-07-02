@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+     <link rel="icon" href="Images/logo.png">
+    <title>طلب تبرع بالدم</title>
+    <style>
+        /* كورسر نقطة الدم */
+        * { cursor: none !important; }
+
+        .blood-cursor {
+            width: 22px;
+            height: 28px;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -10%);
+            transition: transform 0.05s ease;
+        }
+
+        /* select styling مطابق للـ input */
+        .input-box select {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            border: 2px solid rgba(255,255,255,.2);
+            border-radius: 40px;
+            font-size: 16px;
+            color: #fff;
+            padding: 0 45px 0 20px;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .input-box select option { color: #000; }
+        .input-box select:invalid { color: rgba(255,255,255,0.7); }
+
+        /* مربع المشفى مخفي بالأساس */
+        #hospital-box {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #hospital-box.visible {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" href="Home.html">
+            <svg width="22" height="27" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z" fill="#ff4d4d" stroke="#8b0000" stroke-width="1"/>
+        <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,150,150,0.5)"/>
+    </svg>
+            بنك الدم
+        </a>
+        <ul class="navbar-links">
+        <li><a href="Home.html"><i class="bx bx-home-alt"></i> الرئيسية</a></li>
+        <li><a href="BloodRequest.html" class="active"><i class="bx bx-plus-circle"></i> طلب دم</a></li>
+        <li><a href="SearchDonor.html"><i class="bx bx-search-alt"></i> البحث عن متبرع</a></li>
+        <li><a href="ViewRequests.html"><i class="bx bx-list-ul"></i> الطلبات</a></li>
+        <li><a href="MyRequest.html"><i class="bx bx-time"></i> طلباتي</a></li>
+        <li><a href="Login.html"><i class="bx bx-log-in"></i> دخول</a></li>
+        </ul>
+    </nav>
+
+
+    <!-- كورسر نقطة الدم -->
+    <svg class="blood-cursor" id="bloodCursor" viewBox="0 0 22 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11 2 C11 2, 2 12, 2 18 A9 9 0 0 0 20 18 C20 12, 11 2, 11 2Z"
+              fill="#cc0000" stroke="#8b0000" stroke-width="1"/>
+        <ellipse cx="8" cy="16" rx="2" ry="3" fill="rgba(255,100,100,0.4)"/>
+    </svg>
+
+    <div class="logaain">
+        <form action="">
+            <h1>طلب دم عاجل</h1>
+
+            <!-- اسم المريض -->
+            <div class="input-box">
+                <input type="text" placeholder="اسم المريض أو الحالة" required>
+                <i class="bx bx-user"></i>
+            </div>
+
+            <!-- فصيلة الدم -->
+            <div class="input-box">
+                <select required>
+                    <option value="" disabled selected>فصيلة الدم المطلوبة</option>
+                    <option>A+</option>
+                    <option>A-</option>
+                    <option>B+</option>
+                    <option>B-</option>
+                    <option>AB+</option>
+                    <option>AB-</option>
+                    <option>O+</option>
+                    <option>O-</option>
+                </select>
+                <i class="bx bx-droplet"></i>
+            </div>
+
+            <!-- المحافظة -->
+            <div class="input-box">
+                <select id="governorate-select" required onchange="showHospitals(this.value)">
+                    <option value="" disabled selected>اسم المحافظة</option>
+                    <option value="damascus">دمشق</option>
+                    <option value="rif-damascus">ريف دمشق</option>
+                    <option value="aleppo">حلب</option>
+                    <option value="homs">حمص</option>
+                    <option value="hama">حماة</option>
+                    <option value="latakia">اللاذقية</option>
+                    <option value="tartus">طرطوس</option>
+                    <option value="idlib">إدلب</option>
+                    <option value="daraa">درعا</option>
+                    <option value="sweida">السويداء</option>
+                    <option value="quneitra">القنيطرة</option>
+                    <option value="deir-ezzor">دير الزور</option>
+                    <option value="raqqa">الرقة</option>
+                    <option value="hasakah">الحسكة</option>
+                </select>
+                <i class="bx bx-map"></i>
+            </div>
+
+            <!-- المشفى (يظهر بعد اختيار المحافظة) -->
+            <div class="input-box" id="hospital-box">
+                <select id="hospital-select" required>
+                    <option value="" disabled selected>اختر المشفى</option>
+                </select>
+                <i class="bx bx-building-house"></i>
+            </div>
+
+            <!-- رقم الهاتف -->
+            <div class="input-box">
+                <input type="text" placeholder="رقم هاتف التواصل" required>
+                <i class="bx bx-phone"></i>
+            </div>
+
+            <button type="submit" class="btn">إرسال الطلب</button>
+
+            <div class="register-link">
+                <p><a href="index.html">العودة للصفحة الرئيسية</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // ========== كورسر الدم ==========
+        const cursor = document.getElementById('bloodCursor');
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top  = e.clientY + 'px';
+        });
+
+        // ========== بيانات المشافي ==========
+        const hospitals = {
+            'damascus': [
+                'مشفى المجتهد', 'مشفى الأطفال', 'مشفى تشرين العسكري',
+                'مشفى ابن النفيس', 'مشفى الشامي', 'مشفى دمشق'
+            ],
+            'rif-damascus': [
+                'مشفى دوما الوطني', 'مشفى الكسوة', 'مشفى يلدا',
+                'مشفى الزبداني', 'مشفى قطنا'
+            ],
+            'aleppo': [
+                'مشفى الجامعي حلب', 'مشفى الكندي', 'مشفى العيون',
+                'مشفى السبيل', 'مشفى دار الشفاء', 'مشفى رامي'
+            ],
+            'homs': [
+                'مشفى الوطني حمص', 'مشفى الزهراوي', 'مشفى ابن سينا',
+                'مشفى بابا عمرو', 'مشفى الإخاء'
+            ],
+            'hama': [
+                'مشفى حماة الوطني', 'مشفى الغاب', 'مشفى سلمى',
+                'مشفى مصياف', 'مشفى الأطفال حماة'
+            ],
+            'latakia': [
+                'مشفى تشرين الجامعي', 'مشفى الأسد الجامعي اللاذقية',
+                'مشفى الزهراء', 'مشفى الحياة', 'مشفى جبلة'
+            ],
+            'tartus': [
+                'مشفى طرطوس الوطني', 'مشفى صافيتا', 'مشفى بانياس',
+                'مشفى دريكيش', 'مشفى الحمام الوطني'
+            ],
+            'idlib': [
+                'مشفى إدلب الوطني', 'مشفى معرة النعمان', 'مشفى سرمدا',
+                'مشفى كفرنبل', 'مشفى الشمال السوري'
+            ],
+            'daraa': [
+                'مشفى درعا الوطني', 'مشفى بصرى الشام', 'مشفى نوى',
+                'مشفى الصنمين', 'مشفى إزرع'
+            ],
+            'sweida': [
+                'مشفى السويداء الوطني', 'مشفى شهبا', 'مشفى صلخد',
+                'مشفى القريا', 'مشفى الإخوة'
+            ],
+            'quneitra': [
+                'مشفى القنيطرة الوطني', 'مشفى خان أرنبة',
+                'مشفى البعث', 'مشفى فيق'
+            ],
+            'deir-ezzor': [
+                'مشفى دير الزور الوطني', 'مشفى البوكمال',
+                'مشفى الميادين', 'مشفى الأسد دير الزور'
+            ],
+            'raqqa': [
+                'مشفى الرقة الوطني', 'مشفى طبقة',
+                'مشفى الرشيد', 'مشفى السلام رقة'
+            ],
+            'hasakah': [
+                'مشفى الحسكة الوطني', 'مشفى القامشلي',
+                'مشفى المالكية', 'مشفى رأس العين'
+            ]
+        };
+
+        function showHospitals(governorate) {
+            const hospitalBox    = document.getElementById('hospital-box');
+            const hospitalSelect = document.getElementById('hospital-select');
+
+            // نفضي القائمة
+            hospitalSelect.innerHTML = '<option value="" disabled selected>اختر المشفى</option>';
+
+            if (governorate && hospitals[governorate]) {
+                hospitals[governorate].forEach(h => {
+                    const opt = document.createElement('option');
+                    opt.value = h;
+                    opt.textContent = h;
+                    hospitalSelect.appendChild(opt);
+                });
+
+                // نظهر المربع بأنيميشن
+                hospitalBox.style.display = 'block';
+                requestAnimationFrame(() => hospitalBox.classList.add('visible'));
+            } else {
+                hospitalBox.classList.remove('visible');
+                setTimeout(() => hospitalBox.style.display = 'none', 300);
+            }
+        }
+    </script>
+</body>
+</html>
